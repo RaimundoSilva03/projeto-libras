@@ -383,3 +383,30 @@
   .grade-opcoes { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .opcao-quiz { padding: 14px 6px; font-size: 1.1rem; }
 }
+
+/* ===== QUIZ: tarjas que escondem título/legendas do vídeo ===== */
+.mascara-quiz {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.mascara-quiz.revelada { opacity: 0; }
+
+.mascara-faixa {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto; /* também impede cliques no título/link do YouTube */
+}
+
+.mascara-quiz.revelada .mascara-faixa { pointer-events: none; }
+
+.mascara-topo { top: 0; font-size: 3.5rem; }
+.mascara-base { bottom: 0; }

@@ -9,6 +9,9 @@ if (!window.YT && !document.getElementById("youtube-iframe-api")) {
 const dadosCategorias = {
   cores: {
     titulo: "CORES",
+    // Tarjas que escondem título/legendas do vídeo no quiz (% da altura do player).
+    // topo = faixa de cima | base = faixa de baixo. Ajuste se o texto aparecer.
+    mascaraQuiz: { topo: 37, base: 12 },
     itens: [
       { nome: "Azul", corHex: "#2563eb", youtubeId: "f8z8XK7HPbQ", inicio: 10, fim: 13 },
       { nome: "Amarelo", corHex: "#facc15", youtubeId: "f8z8XK7HPbQ", inicio: 7, fim: 8.7 },
@@ -43,16 +46,17 @@ const dadosCategorias = {
   familia: {
     titulo: "FAMÍLIA",
     itens: [
-      { nome: "Papai", arquivo: "papai", emoji: "👨" },
-      { nome: "Mamãe", arquivo: "mamae", emoji: "👩" },
-      { nome: "Irmão", arquivo: "irmao", emoji: "👦" },
-      { nome: "Irmã", arquivo: "irma", emoji: "👧" },
-      { nome: "Tio", arquivo: "tio", emoji: "👨" },
-      { nome: "Tia", arquivo: "tia", emoji: "👩" },
-      { nome: "Vovô", arquivo: "vovo_m", emoji: "👴" },
-      { nome: "Vovó", arquivo: "vovo_f", emoji: "👵" }
+      { nome: "Pai", arquivo: "pai", emoji: "👨", yotubeId: "", inicio: 0, fim: 0 },
+      { nome: "Mãe", arquivo: "mae", emoji: "👩", youtubeId: "", inicio: 0, fim: 0 },
+      { nome: "Bebê", arquivo: "bebe", emoji: "👶", youtubeId: "", inicio: 0, fim: 0 },
+      { nome: "Tio", arquivo: "tio", emoji: "👨", youtubeId: "", inicio: 0, fim: 0 },
+      { nome: "Tia", arquivo: "tia", emoji: "👩", youtubeId: "", inicio: 0, fim: 0 },
+      { nome: "Primo", arquivo: "primo", emoji: "👦", youtubeId: "", inicio: 0, fim: 0 },
+      { nome: "Prima", arquivo: "prima", emoji: "👧", youtubeId: "", inicio: 0, fim: 0 },
+      { nome: "Avô", arquivo: "avo_m", emoji: "👴", youtubeId: "", inicio: 0, fim: 0 },
+      { nome: "Avó", arquivo: "avo_f", emoji: "👵", youtubeId: "", inicio: 0, fim: 0 }
     ]
-  },
+  }
 };
 
 let categoriaAtual = "cores";
@@ -221,6 +225,8 @@ function renderizarVideoLibras(containerId, item) {
         mute: 1,
         rel: 0,
         modestbranding: 1,
+        cc_load_policy: 0,
+        iv_load_policy: 3,
         controls: 0,
         playsinline: 1
       },
@@ -290,6 +296,37 @@ function itemTemVideo(item) {
   return Boolean(item.youtubeId) || categoriaAtual === "familia";
 }
 
+// Tarjas sobre o player para esconder textos que entregam a resposta
+// (título do vídeo, legendas). Config em dadosCategorias[...].mascaraQuiz
+// ou, se preciso, por item em item.mascaraQuiz.
+function aplicarMascaraQuiz(containerId, item) {
+  const container = document.getElementById(containerId);
+  const wrapper = container.firstElementChild;
+  if (!wrapper || wrapper.tagName !== "DIV") return;
+
+  wrapper.querySelectorAll(":scope > .mascara-quiz").forEach(m => m.remove());
+
+  const cfg = item.mascaraQuiz || dadosCategorias[categoriaAtual].mascaraQuiz;
+  if (!cfg) return;
+
+  const mascara = document.createElement("div");
+  mascara.className = "mascara-quiz";
+  if (cfg.topo) {
+    mascara.insertAdjacentHTML("beforeend",
+      `<div class="mascara-faixa mascara-topo" style="height:${cfg.topo}%">❓</div>`);
+  }
+  if (cfg.base) {
+    mascara.insertAdjacentHTML("beforeend",
+      `<div class="mascara-faixa mascara-base" style="height:${cfg.base}%"></div>`);
+  }
+  wrapper.appendChild(mascara);
+}
+
+function revelarMascaraQuiz() {
+  const mascara = document.querySelector("#quiz-video-box .mascara-quiz");
+  if (mascara) mascara.classList.add("revelada");
+}
+
 function atualizarEstrelas() {
   document.getElementById("estrelas").textContent = estrelas;
 }
@@ -351,6 +388,8 @@ function proximaRodadaQuiz() {
   respostaCorretaAtual = filaQuiz[rodadaAtual];
 
   renderizarVideoLibras("quiz-video-box", respostaCorretaAtual);
+  //aplica a mascara para esconder o trecho do video que comtem a resposta
+  aplicarMascaraQuiz("quiz-video-box", respostaCorretaAtual); 
 
   // 1 correta + distratores da mesma categoria
   const distratores = embaralhar(itens.filter(i => i !== respostaCorretaAtual))
@@ -383,6 +422,7 @@ function verificarResposta(opcaoEscolhida, botaoClicado) {
 
   if (opcaoEscolhida.nome === respostaCorretaAtual.nome) {
     bloqueadoQuiz = true;
+    revelarMascaraQuiz(); // remove a mascara ao acertar a pergunta
     botaoClicado.classList.add("correta");
     feedback.style.color = "#16a34a";
 
