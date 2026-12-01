@@ -410,3 +410,9 @@
 
 .mascara-topo { top: 0; font-size: 3.5rem; }
 .mascara-base { bottom: 0; }
+
+/* ===== Vídeo não clicável: só o botão "Repetir Sinal" controla ===== */
+.container-video iframe,
+.container-video video {
+  pointer-events: none;
+}
