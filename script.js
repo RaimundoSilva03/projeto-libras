@@ -9,6 +9,7 @@ if (!window.YT && !document.getElementById("youtube-iframe-api")) {
 const dadosCategorias = {
   cores: {
     titulo: "CORES",
+    vertical: true, // vídeos Shorts: usa o quadro vertical
     // Tarjas que escondem título/legendas do vídeo no quiz (% da altura do player).
     // topo = faixa de cima | base = faixa de baixo. Ajuste se o texto aparecer.
     mascaraQuiz: { topo: 37, base: 12 },
@@ -46,15 +47,16 @@ const dadosCategorias = {
   familia: {
     titulo: "FAMÍLIA",
     itens: [
-      { nome: "Pai", arquivo: "pai", emoji: "👨", yotubeId: "", inicio: 0, fim: 0 },
-      { nome: "Mãe", arquivo: "mae", emoji: "👩", youtubeId: "", inicio: 0, fim: 0 },
-      { nome: "Bebê", arquivo: "bebe", emoji: "👶", youtubeId: "", inicio: 0, fim: 0 },
+      { nome: "Pai", arquivo: "pai", emoji: "👨", youtubeId: "CPA34gdKzbI", vertical: true, inicio: 1.9, fim: 3 },
+      { nome: "Mãe", arquivo: "mae", emoji: "👩", youtubeId: "CPA34gdKzbI", vertical: true, inicio: 0, fim: 1 },
+      { nome: "Irmão", arquivo: "irmao", emoji: "👦", youtubeId: "CPA34gdKzbI", vertical: true, inicio: 3, fim: 4 },
       { nome: "Tio", arquivo: "tio", emoji: "👨", youtubeId: "", inicio: 0, fim: 0 },
       { nome: "Tia", arquivo: "tia", emoji: "👩", youtubeId: "", inicio: 0, fim: 0 },
+      { nome: "Filho", arquivo: "filho", emoji: "👦", youtubeId: "CPA34gdKzbI", vertical: true, inicio: 4.6, fim: 5.6 },
+      { nome: "Prima", arquivo: "prima", emoji: "👧", youtubeId: "CPA34gdKzbI", vertical: true, inicio: 7, fim: 8 },
       { nome: "Primo", arquivo: "primo", emoji: "👦", youtubeId: "", inicio: 0, fim: 0 },
-      { nome: "Prima", arquivo: "prima", emoji: "👧", youtubeId: "", inicio: 0, fim: 0 },
       { nome: "Avô", arquivo: "avo_m", emoji: "👴", youtubeId: "", inicio: 0, fim: 0 },
-      { nome: "Avó", arquivo: "avo_f", emoji: "👵", youtubeId: "", inicio: 0, fim: 0 }
+      { nome: "Avó", arquivo: "avo_f", emoji: "👵", youtubeId: "CPA34gdKzbI", vertical: true, inicio: 5.8, fim: 7 }
     ]
   }
 };
@@ -72,6 +74,7 @@ let filaQuiz = [];
 let rodadaAtual = 0;
 let errouNestaRodada = false;
 let timeoutProximaRodada = null;
+let idPartida = 0;
 
 let ytPlayerAtual = null;
 let videoIdCarregado = "";
@@ -95,6 +98,7 @@ function voltarAprender() {
 }
 
 function limparVideos() {
+  idPartida++;
   clearInterval(monitorTempoYt);
   clearTimeout(timeoutProximaRodada);
   ytPlayerAtual = null;
@@ -154,38 +158,39 @@ function renderizarVideoLibras(containerId, item) {
   const container = document.getElementById(containerId);
   clearInterval(monitorTempoYt);
 
-  if (categoriaAtual === "cores") {
-    container.classList.add("vertical");
-  } else {
-    container.classList.remove("vertical");
-  }
+  // Quadro vertical (Shorts): definido na categoria ou no próprio item
+  const ehVertical = item.vertical || dadosCategorias[categoriaAtual].vertical;
+  container.classList.toggle("vertical", Boolean(ehVertical));
 
-  // MODO 1: VÍDEO LOCAL (.mp4) QUANDO NÃO HOUVER youtubeId (Ex: Família)
+  // MODO 1: VÍDEO LOCAL (midia/<categoria>/<arquivo>.mp4) QUANDO NÃO HOUVER youtubeId
   if (!item.youtubeId) {
     ytPlayerAtual = null;
     videoIdCarregado = "";
 
-    if (categoriaAtual === "familia") {
-      const caminhoVideo = `midia/${categoriaAtual}/${item.arquivo}.mp4`;
-      container.style.flexDirection = "column";
-      container.innerHTML = `
-        <div style="width: 100%; flex: 1; position: relative; overflow: hidden; background: #000;">
-          <video id="${containerId}-local-video" src="${caminhoVideo}" autoplay muted playsinline style="width:100%; height:100%; object-fit:cover;">
-            Vídeo não encontrado.
-          </video>
-        </div>
-        <button type="button" id="${containerId}-btn-repetir" style="width:100%; padding:10px; background:#6d28d9; color:white; border:none; font-weight:bold; cursor:pointer; font-size:1rem;">
-          🔄 Repetir Sinal
-        </button>`;
+    const caminhoVideo = caminhoVideoLocal(categoriaAtual, item);
+    container.style.flexDirection = "column";
+    container.innerHTML = `
+      <div style="width: 100%; flex: 1; position: relative; overflow: hidden; background: #000;">
+        <video id="${containerId}-local-video" src="${caminhoVideo}" autoplay muted playsinline style="width:100%; height:100%; object-fit:cover;"></video>
+      </div>
+      <button type="button" id="${containerId}-btn-repetir" style="width:100%; padding:10px; background:#6d28d9; color:white; border:none; font-weight:bold; cursor:pointer; font-size:1rem;">
+        🔄 Repetir Sinal
+      </button>`;
 
-      const videoEl = document.getElementById(`${containerId}-local-video`);
-      document.getElementById(`${containerId}-btn-repetir`).onclick = () => {
-        videoEl.currentTime = 0;
-        videoEl.play();
-      };
-    } else {
-      container.innerHTML = `<p>🤟 Vídeo do sinal <strong>"${item.nome}"</strong> em breve!</p>`;
-    }
+    const videoEl = document.getElementById(`${containerId}-local-video`);
+    const areaVideo = videoEl.parentElement;
+
+    // Arquivo ausente, nome diferente ou codec não suportado: avisa no console e na tela
+    videoEl.onerror = () => {
+      console.warn(`Vídeo não carregou: ${caminhoVideo}`);
+      areaVideo.innerHTML = `<p style="color:#fff; padding:24px; text-align:center;">🤟 Vídeo do sinal <strong>"${item.nome}"</strong> em breve!</p>`;
+    };
+
+    document.getElementById(`${containerId}-btn-repetir`).onclick = () => {
+      videoEl.currentTime = 0;
+      const tentativa = videoEl.play();
+      if (tentativa) tentativa.catch(() => {});
+    };
     return;
   }
 
@@ -228,10 +233,15 @@ function renderizarVideoLibras(containerId, item) {
         cc_load_policy: 0,
         iv_load_policy: 3,
         controls: 0,
+        disablekb: 1,
+        fs: 0,
         playsinline: 1
       },
       events: {
         onReady: (event) => {
+          // Controle do vídeo só pelo botão "Repetir Sinal":
+          // tira o iframe da navegação por Tab (o clique é barrado no CSS)
+          event.target.getIframe().setAttribute("tabindex", "-1");
           event.target.mute();
           event.target.playVideo();
           vigiarFimDoTrecho(item.inicio, item.fim);
@@ -282,6 +292,10 @@ function tocarTrechoPreciso(inicio, fim) {
 }
 
 // --- MINI-JOGO (QUIZ) ---
+function caminhoVideoLocal(categoria, item) {
+  return `midia/${categoria}/${item.arquivo}.mp4`;
+}
+
 function embaralhar(lista) {
   const copia = [...lista];
   for (let i = copia.length - 1; i > 0; i--) {
@@ -291,9 +305,29 @@ function embaralhar(lista) {
   return copia;
 }
 
-// Só entram como "pergunta" os itens que realmente têm vídeo do sinal
-function itemTemVideo(item) {
-  return Boolean(item.youtubeId) || categoriaAtual === "familia";
+// Só entram como "pergunta" os itens que realmente têm vídeo do sinal.
+// Para .mp4 locais, testa se o arquivo existe e carrega, então o quiz
+// se ajusta sozinho conforme os vídeos vão sendo adicionados.
+const cacheVideoLocal = {};
+
+function videoLocalExiste(caminho) {
+  if (!cacheVideoLocal[caminho]) {
+    cacheVideoLocal[caminho] = new Promise(resolve => {
+      const teste = document.createElement("video");
+      const fim = (resultado) => { teste.removeAttribute("src"); resolve(resultado); };
+      teste.preload = "metadata";
+      teste.onloadedmetadata = () => fim(true);
+      teste.onerror = () => fim(false);
+      setTimeout(() => fim(false), 8000);
+      teste.src = caminho;
+    });
+  }
+  return cacheVideoLocal[caminho];
+}
+
+async function itemTemVideo(item) {
+  if (item.youtubeId) return true;
+  return videoLocalExiste(caminhoVideoLocal(categoriaAtual, item));
 }
 
 // Tarjas sobre o player para esconder textos que entregam a resposta
@@ -344,15 +378,24 @@ function mostrarMensagemQuiz(html) {
   caixa.hidden = false;
 }
 
-function iniciarJogo() {
+async function iniciarJogo() {
   limparVideos();
+  const minhaPartida = idPartida;
   estrelas = 0;
   rodadaAtual = 0;
   atualizarEstrelas();
   mostrarTela("tela-jogo");
 
   const itens = dadosCategorias[categoriaAtual].itens;
-  const jogaveis = itens.filter(itemTemVideo);
+  // Enquanto confere os vídeos, mostra um aviso de carregamento
+  document.getElementById("quiz-rodada").hidden = true;
+  const caixa = document.getElementById("quiz-final");
+  caixa.innerHTML = '<div class="quiz-final-emoji">⏳</div><p>Preparando o quiz...</p>';
+  caixa.hidden = false;
+
+  const temVideo = await Promise.all(itens.map(itemTemVideo));
+  if (minhaPartida !== idPartida) return; // a criança saiu da tela enquanto verificava
+  const jogaveis = itens.filter((_, i) => temVideo[i]);
 
   if (jogaveis.length === 0 || itens.length < 2) {
     mostrarMensagemQuiz(`
@@ -388,8 +431,7 @@ function proximaRodadaQuiz() {
   respostaCorretaAtual = filaQuiz[rodadaAtual];
 
   renderizarVideoLibras("quiz-video-box", respostaCorretaAtual);
-  //aplica a mascara para esconder o trecho do video que comtem a resposta
-  aplicarMascaraQuiz("quiz-video-box", respostaCorretaAtual); 
+  aplicarMascaraQuiz("quiz-video-box", respostaCorretaAtual);
 
   // 1 correta + distratores da mesma categoria
   const distratores = embaralhar(itens.filter(i => i !== respostaCorretaAtual))
@@ -422,7 +464,7 @@ function verificarResposta(opcaoEscolhida, botaoClicado) {
 
   if (opcaoEscolhida.nome === respostaCorretaAtual.nome) {
     bloqueadoQuiz = true;
-    revelarMascaraQuiz(); // remove a mascara ao acertar a pergunta
+    revelarMascaraQuiz();
     botaoClicado.classList.add("correta");
     feedback.style.color = "#16a34a";
 

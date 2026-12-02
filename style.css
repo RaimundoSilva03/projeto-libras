@@ -403,7 +403,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  pointer-events: auto; /* também impede cliques no título/link do YouTube */
+  pointer-events: auto; /* impede cliques no título/link do YouTube */
 }
 
 .mascara-quiz.revelada .mascara-faixa { pointer-events: none; }
