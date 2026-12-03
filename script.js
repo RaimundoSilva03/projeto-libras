@@ -47,7 +47,7 @@ const dadosCategorias = {
   familia: {
     titulo: "FAMÍLIA",
     itens: [
-      {nome: "Familia", arquivo: "familia", emoji: "", youtubeId: "/2oq3tTjGLeY", vertical: true, inicio: 6 , fim: 13 }, 
+      {nome: "Familia", arquivo: "familia", emoji: "", youtubeId: "2oq3tTjGLeY", vertical: true, inicio: 6 , fim: 13 }, 
       { nome: "Pai", arquivo: "pai", emoji: "👨", youtubeId: "FJWhuzlgRwc", vertical: true, inicio: 7, fim: 11 },
       { nome: "Mãe", arquivo: "mae", emoji: "👩", youtubeId: "rq4rWKPQC4k", vertical: true, inicio: 5, fim: 9 },
       { nome: "Irmão", arquivo: "irmao", emoji: "👦", youtubeId: "wy3GBhsB75E", vertical: true, inicio: 10.1, fim: 11.6},
