@@ -47,15 +47,18 @@ const dadosCategorias = {
   familia: {
     titulo: "FAMÍLIA",
     itens: [
-      { nome: "Pai", arquivo: "pai", emoji: "👨", youtubeId: "CPA34gdKzbI", vertical: true, inicio: 1.9, fim: 3 },
-      { nome: "Mãe", arquivo: "mae", emoji: "👩", youtubeId: "CPA34gdKzbI", vertical: true, inicio: 0, fim: 1 },
-      { nome: "Irmão", arquivo: "irmao", emoji: "👦", youtubeId: "CPA34gdKzbI", vertical: true, inicio: 3, fim: 4 },
-      { nome: "Tio", arquivo: "tio", emoji: "👨", youtubeId: "", inicio: 0, fim: 0 },
-      { nome: "Tia", arquivo: "tia", emoji: "👩", youtubeId: "", inicio: 0, fim: 0 },
-      { nome: "Filho", arquivo: "filho", emoji: "👦", youtubeId: "CPA34gdKzbI", vertical: true, inicio: 4.6, fim: 5.6 },
-      { nome: "Prima", arquivo: "prima", emoji: "👧", youtubeId: "CPA34gdKzbI", vertical: true, inicio: 7, fim: 8 },
-      { nome: "Primo", arquivo: "primo", emoji: "👦", youtubeId: "", inicio: 0, fim: 0 },
-      { nome: "Avô", arquivo: "avo_m", emoji: "👴", youtubeId: "", inicio: 0, fim: 0 },
+      {nome: "Familia", arquivo: "familia", emoji: "", youtubeId: "/2oq3tTjGLeY", vertical: true, inicio: 6 , fim: 13 }, 
+      { nome: "Pai", arquivo: "pai", emoji: "👨", youtubeId: "FJWhuzlgRwc", vertical: true, inicio: 7, fim: 11 },
+      { nome: "Mãe", arquivo: "mae", emoji: "👩", youtubeId: "rq4rWKPQC4k", vertical: true, inicio: 5, fim: 9 },
+      { nome: "Irmão", arquivo: "irmao", emoji: "👦", youtubeId: "wy3GBhsB75E", vertical: true, inicio: 10.1, fim: 11.6},
+      { nome: "Irma", arquivo: "irma", emoji: "👧", youtubeId: "wy3GBhsB75E", vertical: true, inicio: 7.9, fim: 9.5 },
+      { nome: "Tio", arquivo: "tio", emoji: "👨", youtubeId: "iU1zAoByRXQ", vertical: true, inicio: 6, fim: 13 },
+      { nome: "Tia", arquivo: "tia", emoji: "👩", youtubeId: "Ovc2E7f2wU8", vertical: true, inicio: 6, fim: 13 },
+      { nome: "Filho", arquivo: "filho", emoji: "👦", youtubeId: "wy3GBhsB75", vertical: true, inicio: 14.5, fim: 16.2 },
+      { nome: "Filha", arquivo: "filha", emoji: "👧", youtubeId: "wy3GBhsB75", vertical: true, inicio: 16.5, fim: 18 },
+      { nome: "Prima", arquivo: "prima", emoji: "👧", youtubeId: "D5qVzV9qLJo", vertical: true, inicio: 5, fim: 11 },
+      { nome: "Primo", arquivo: "primo", emoji: "👦", youtubeId: "Cd0ZEwKbHj0", vertical: true, inicio: 8, fim: 13 },
+      { nome: "Avô", arquivo: "avo_m", emoji: "👴", youtubeId: "pkPi6gJjIyQ", vertical: true, inicio: 7, fim: 14 },
       { nome: "Avó", arquivo: "avo_f", emoji: "👵", youtubeId: "CPA34gdKzbI", vertical: true, inicio: 5.8, fim: 7 }
     ]
   }
