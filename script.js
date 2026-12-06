@@ -6,6 +6,16 @@ if (!window.YT && !document.getElementById("youtube-iframe-api")) {
   document.head.appendChild(tag);
 }
 
+// Máscaras reutilizáveis do quiz (valores em % do tamanho do player).
+// topo / base = faixas de cima / de baixo
+// retangulos = áreas livres { x, y, w, h } (x e y = canto superior esquerdo)
+const MASCARAS = {
+  // Moça de branco: etiqueta amarela com o nome do sinal, canto superior esquerdo
+  padraoBranco: { topo: 16, retangulos: [{ x: 3, y: 15, w: 45, h: 11 }] },
+  // Moça de preto (Débora Libras): título no topo e legenda na parte de baixo
+  padraoPreto: { topo: 17, retangulos: [{ x: 28, y: 73, w: 44, h: 12 }] }
+};
+
 const dadosCategorias = {
   cores: {
     titulo: "CORES",
@@ -46,23 +56,31 @@ const dadosCategorias = {
   },
   familia: {
     titulo: "FAMÍLIA",
+    mascaraQuiz: MASCARAS.padraoBranco,
     itens: [
-      {nome: "Familia", arquivo: "familia", emoji: "", youtubeId: "2oq3tTjGLeY", vertical: true, inicio: 6 , fim: 13 }, 
-      { nome: "Pai", arquivo: "pai", emoji: "👨", youtubeId: "FJWhuzlgRwc", vertical: true, inicio: 7, fim: 11 },
+      { nome: "Família", arquivo: "familia", emoji: "👨‍👩‍👧‍👦", youtubeId: "2oq3tTjGLeY", vertical: true, inicio: 6, fim: 13 },
+      { nome: "Pai", arquivo: "pai", emoji: "👨", youtubeId: "FJWhuzlgRwc", vertical: true, inicio: 7, fim: 11 }, // dando erro
       { nome: "Mãe", arquivo: "mae", emoji: "👩", youtubeId: "rq4rWKPQC4k", vertical: true, inicio: 5, fim: 9 },
-      { nome: "Irmão", arquivo: "irmao", emoji: "👦", youtubeId: "wy3GBhsB75E", vertical: true, inicio: 10.1, fim: 11.6},
-      { nome: "Irma", arquivo: "irma", emoji: "👧", youtubeId: "wy3GBhsB75E", vertical: true, inicio: 7.9, fim: 9.5 },
+      { nome: "Irmão", arquivo: "irmao", emoji: "👦", youtubeId: "wy3GBhsB75E", vertical: true, inicio: 10.1, fim: 11.6, mascaraQuiz: MASCARAS.padraoPreto },
+      { nome: "Irmã", arquivo: "irma", emoji: "👧", youtubeId: "wy3GBhsB75E", vertical: true, inicio: 7.9, fim: 9.5, mascaraQuiz: MASCARAS.padraoPreto },
       { nome: "Tio", arquivo: "tio", emoji: "👨", youtubeId: "iU1zAoByRXQ", vertical: true, inicio: 6, fim: 13 },
       { nome: "Tia", arquivo: "tia", emoji: "👩", youtubeId: "Ovc2E7f2wU8", vertical: true, inicio: 6, fim: 13 },
-      { nome: "Filho", arquivo: "filho", emoji: "👦", youtubeId: "wy3GBhsB75E", vertical: true, inicio: 14.5, fim: 16.2 },
-      { nome: "Filha", arquivo: "filha", emoji: "👧", youtubeId: "wy3GBhsB75E", vertical: true, inicio: 16.5, fim: 18 },
+      { nome: "Filho", arquivo: "filho", emoji: "👦", youtubeId: "wy3GBhsB75E", vertical: true, inicio: 15.5, fim: 16.7, mascaraQuiz: MASCARAS.padraoPreto },
+      { nome: "Filha", arquivo: "filha", emoji: "👧", youtubeId: "wy3GBhsB75E", vertical: true, inicio: 16.7, fim: 18.2, mascaraQuiz: MASCARAS.padraoPreto },
       { nome: "Prima", arquivo: "prima", emoji: "👧", youtubeId: "D5qVzV9qLJo", vertical: true, inicio: 5, fim: 11 },
       { nome: "Primo", arquivo: "primo", emoji: "👦", youtubeId: "Cd0ZEwKbHj0", vertical: true, inicio: 8, fim: 13 },
-      { nome: "Avô", arquivo: "avo_m", emoji: "👴", youtubeId: "pkPi6gJjIyQ", vertical: true, inicio: 7, fim: 14 },
-      { nome: "Avó", arquivo: "avo_f", emoji: "👵", youtubeId: "CPA34gdKzbI", vertical: true, inicio: 5.8, fim: 7 }
+      { nome: "Avô", arquivo: "avo_m", emoji: "👴", youtubeId: "pkPi6gJjIyQ", vertical: true, inicio: 7, fim: 14 }, // dando erro
+      { nome: "Avó", arquivo: "avo_f", emoji: "👵", youtubeId: "CPA34gdKzbI", vertical: true, inicio: 5.8, fim: 7, mascaraQuiz: MASCARAS.padraoPreto }
     ]
   }
 };
+
+// Aviso no console (F12) se algum ID do YouTube estiver digitado errado
+Object.entries(dadosCategorias).forEach(([cat, c]) => c.itens.forEach(i => {
+  if (i.youtubeId && !/^[\w-]{11}$/.test(i.youtubeId)) {
+    console.warn(`ID do YouTube inválido em ${cat} / ${i.nome}: "${i.youtubeId}" (deve ter 11 caracteres)`);
+  }
+}));
 
 let categoriaAtual = "cores";
 let indiceItemAtual = 0;
@@ -82,6 +100,16 @@ let idPartida = 0;
 let ytPlayerAtual = null;
 let videoIdCarregado = "";
 let monitorTempoYt = null;
+let contadorPlayer = 0; // invalida callbacks de players antigos
+
+function destruirPlayerAtual() {
+  contadorPlayer++;
+  if (ytPlayerAtual && typeof ytPlayerAtual.destroy === "function") {
+    try { ytPlayerAtual.destroy(); } catch (e) {}
+  }
+  ytPlayerAtual = null;
+  videoIdCarregado = "";
+}
 
 // --- NAVEGAÇÃO ENTRE TELAS ---
 function mostrarTela(idTela) {
@@ -104,8 +132,7 @@ function limparVideos() {
   idPartida++;
   clearInterval(monitorTempoYt);
   clearTimeout(timeoutProximaRodada);
-  ytPlayerAtual = null;
-  videoIdCarregado = "";
+  destruirPlayerAtual();
   document.getElementById("container-video").innerHTML = "";
   document.getElementById("quiz-video-box").innerHTML = "";
 }
@@ -167,8 +194,7 @@ function renderizarVideoLibras(containerId, item) {
 
   // MODO 1: VÍDEO LOCAL (midia/<categoria>/<arquivo>.mp4) QUANDO NÃO HOUVER youtubeId
   if (!item.youtubeId) {
-    ytPlayerAtual = null;
-    videoIdCarregado = "";
+    destruirPlayerAtual();
 
     const caminhoVideo = caminhoVideoLocal(categoriaAtual, item);
     container.style.flexDirection = "column";
@@ -209,6 +235,8 @@ function renderizarVideoLibras(containerId, item) {
     return;
   }
 
+  destruirPlayerAtual();
+  const meuPlayer = contadorPlayer;
   videoIdCarregado = item.youtubeId;
   container.style.flexDirection = "column";
   container.innerHTML = `
@@ -224,7 +252,7 @@ function renderizarVideoLibras(containerId, item) {
   };
 
   const criarPlayer = () => {
-    if (!document.getElementById(playerDivId)) return;
+    if (meuPlayer !== contadorPlayer || !document.getElementById(playerDivId)) return;
     ytPlayerAtual = new YT.Player(playerDivId, {
       videoId: item.youtubeId,
       playerVars: {
@@ -242,12 +270,24 @@ function renderizarVideoLibras(containerId, item) {
       },
       events: {
         onReady: (event) => {
+          if (meuPlayer !== contadorPlayer) return; // player antigo
           // Controle do vídeo só pelo botão "Repetir Sinal":
           // tira o iframe da navegação por Tab (o clique é barrado no CSS)
           event.target.getIframe().setAttribute("tabindex", "-1");
           event.target.mute();
           event.target.playVideo();
           vigiarFimDoTrecho(item.inicio, item.fim);
+        },
+        onError: (event) => {
+          if (meuPlayer !== contadorPlayer) return;
+          console.warn(`YouTube não exibiu o vídeo "${item.youtubeId}" (erro ${event.data}) - item "${item.nome}"`);
+          const area = document.getElementById(playerDivId)?.parentElement;
+          if (area) {
+            area.insertAdjacentHTML("beforeend",
+              '<div style="position:absolute; inset:0; z-index:3; background:#1e293b; color:#fff; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px;">😕 Não foi possível carregar este vídeo.</div>');
+          }
+          // No quiz, pula a pergunta cujo vídeo não carrega
+          if (containerId === "quiz-video-box") setTimeout(() => pularPerguntaComErro(item), 1500);
         }
       }
     });
@@ -349,13 +389,18 @@ function aplicarMascaraQuiz(containerId, item) {
   const mascara = document.createElement("div");
   mascara.className = "mascara-quiz";
   if (cfg.topo) {
+    // O ❓ só cabe em faixas mais altas
     mascara.insertAdjacentHTML("beforeend",
-      `<div class="mascara-faixa mascara-topo" style="height:${cfg.topo}%">❓</div>`);
+      `<div class="mascara-faixa mascara-topo" style="height:${cfg.topo}%">${cfg.topo >= 25 ? "❓" : ""}</div>`);
   }
   if (cfg.base) {
     mascara.insertAdjacentHTML("beforeend",
       `<div class="mascara-faixa mascara-base" style="height:${cfg.base}%"></div>`);
   }
+  (cfg.retangulos || []).forEach(r => {
+    mascara.insertAdjacentHTML("beforeend",
+      `<div class="mascara-faixa" style="left:${r.x}%; right:auto; top:${r.y}%; width:${r.w}%; height:${r.h}%; border-radius:6px;"></div>`);
+  });
   wrapper.appendChild(mascara);
 }
 
@@ -424,7 +469,7 @@ function proximaRodadaQuiz() {
     return;
   }
 
-  bloqueadoQuiz = false;
+  bloqueadoQuiz = true; // só libera quando as opções da nova pergunta estiverem prontas
   errouNestaRodada = false;
   document.getElementById("quiz-feedback").textContent = "";
   document.getElementById("quiz-progresso").textContent =
@@ -432,9 +477,6 @@ function proximaRodadaQuiz() {
 
   const itens = dadosCategorias[categoriaAtual].itens;
   respostaCorretaAtual = filaQuiz[rodadaAtual];
-
-  renderizarVideoLibras("quiz-video-box", respostaCorretaAtual);
-  aplicarMascaraQuiz("quiz-video-box", respostaCorretaAtual);
 
   // 1 correta + distratores da mesma categoria
   const distratores = embaralhar(itens.filter(i => i !== respostaCorretaAtual))
@@ -459,6 +501,31 @@ function proximaRodadaQuiz() {
     btn.onclick = () => verificarResposta(opcao, btn);
     gradeOpcoes.appendChild(btn);
   });
+  bloqueadoQuiz = false;
+
+  // Vídeo por último: se der erro, a pergunta continua respondível
+  try {
+    renderizarVideoLibras("quiz-video-box", respostaCorretaAtual);
+    aplicarMascaraQuiz("quiz-video-box", respostaCorretaAtual);
+  } catch (erro) {
+    console.error("Erro ao carregar o vídeo da pergunta:", erro);
+  }
+}
+
+// Vídeo da pergunta não carregou (ID errado, incorporação bloqueada...): pula para a próxima
+function pularPerguntaComErro(item) {
+  if (respostaCorretaAtual !== item || bloqueadoQuiz) return;
+  filaQuiz.splice(rodadaAtual, 1);
+  if (filaQuiz.length === 0) {
+    mostrarMensagemQuiz(`
+      <div class="quiz-final-emoji">🚧</div>
+      <h3>Não foi possível carregar os vídeos agora.</h3>
+      <div class="botoes-final">
+        <button class="btn-voltar" onclick="voltarAprender()">⬅ Voltar a Aprender</button>
+      </div>`);
+    return;
+  }
+  proximaRodadaQuiz();
 }
 
 function verificarResposta(opcaoEscolhida, botaoClicado) {
@@ -467,6 +534,8 @@ function verificarResposta(opcaoEscolhida, botaoClicado) {
 
   if (opcaoEscolhida.nome === respostaCorretaAtual.nome) {
     bloqueadoQuiz = true;
+    // Acertou: nenhuma opção pode mais ser clicada nesta pergunta
+    document.querySelectorAll("#quiz-opcoes .opcao-quiz").forEach(b => { b.disabled = true; });
     revelarMascaraQuiz();
     botaoClicado.classList.add("correta");
     feedback.style.color = "#16a34a";
