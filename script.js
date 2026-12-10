@@ -44,7 +44,7 @@ const dadosCategorias = {
       { nome: "Leão", arquivo: "leao", emoji: "🦁", youtubeId: "", inicio: 0, fim: 0 },
       { nome: "Coelho", arquivo: "coelho", emoji: "🐰", youtubeId: "", inicio: 0, fim: 0 },
       { nome: "Peixe", arquivo: "peixe", emoji: "🐟", youtubeId: "", inicio: 0, fim: 0 },
-       { nome: "Cavalo", arquivo: "cavalo", emoji: "🐟", youtubeId: "", inicio: 0, fim: 0 }
+      { nome: "Cavalo", arquivo: "cavalo", emoji: "🐴", youtubeId: "", inicio: 0, fim: 0 }
     ]
   },
   frutas: {
@@ -53,7 +53,7 @@ const dadosCategorias = {
       { nome: "Maçã", arquivo: "maca", emoji: "🍎", youtubeId: "", inicio: 0, fim: 0 },
       { nome: "Banana", arquivo: "banana", emoji: "🍌", youtubeId: "", inicio: 0, fim: 0 },
       { nome: "Uva", arquivo: "uva", emoji: "🍇", youtubeId: "", inicio: 0, fim: 0 },
-       { nome: "Laranja", arquivo: "laranja", emoji: "🍇", youtubeId: "", inicio: 0, fim: 0 }
+      { nome: "Laranja", arquivo: "laranja", emoji: "🍊", youtubeId: "", inicio: 0, fim: 0 }
     ]
   },
   familia: {
